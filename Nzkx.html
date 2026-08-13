@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Style Editor - Transform Fashion Instantly</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .hidden-element { display: none !important; }
+        @keyframes spin-slow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spin-slow 3s linear infinite;
+        }
+        /* Transición suave con efecto de desvanecimiento y deslizamiento (Fade & Slide) para el menú móvil */
+        #mobileMenu {
+            opacity: 0;
+            transform: translateY(-10px);
+            visibility: hidden;
+            transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s ease;
+            max-height: 0;
+            overflow: hidden;
+            padding-top: 0;
+            padding-bottom: 0;
+            border-top-width: 0;
+        }
+        #mobileMenu.open {
+            opacity: 1;
+            transform: translateY(0);
+            visibility: visible;
+            max-height: 250px;
+            padding-top: 0.75rem;
+            padding-bottom: 1rem;
+            border-top-width: 1px;
+        }
+
+        /* Animación de deslizamiento suave para cada elemento dentro del menú móvil */
+        #mobileMenu button, #mobileMenu a {
+            opacity: 0;
+            transform: translateX(-15px);
+            transition: opacity 0.3s ease, transform 0.3s ease, color 0.2s ease, background-color 0.2s ease;
+        }
+        #mobileMenu.open button, #mobileMenu.open a {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        /* Retrasos escalonados para que aparezcan en secuencia suave */
+        #mobileMenu.open button:nth-child(1), #mobileMenu.open a:nth-child(1) { transition-delay: 0.05s; }
+        #mobileMenu.open button:nth-child(2), #mobileMenu.open a:nth-child(2) { transition-delay: 0.1s; }
+        #mobileMenu.open button:nth-child(3), #mobileMenu.open a:nth-child(3) { transition-delay: 0.15s; }
+
+        /* Animación de transición automática (Crossfade) entre la foto de Antes y Después en un solo marco */
+        @keyframes crossfade {
+            0%, 40% {
+                opacity: 1;
+            }
+            50%, 90% {
+                opacity: 0;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .img-before {
+            animation: crossfade 6s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-[#0b0f19] text-gray-100 font-sans min-h-screen flex flex-col justify-between antialiased">
+    
+    <!-- Header Responsive Profesional -->
+    <header class="border-b border-gray-800/80 bg-[#0b0f19]/90 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- Logo e Identidad -->
+            <div class="flex items-center space-x-2.5 cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                <div class="bg-gradient-to-tr from-blue-600 to-indigo-600 p-2 rounded-xl text-white shadow-lg shadow-blue-600/30">
+                    <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
+                </div>
+                <span class="font-bold text-sm sm:text-base tracking-wider bg-gradient-to-r from-white via-gray-200 to-gray-400 bg-clip-text text-transparent">AI Style Editor</span>
+            </div>
+
+            <!-- Navegación de Escritorio -->
+            <nav class="hidden md:flex items-center space-x-1 text-sm font-medium">
+                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="px-3 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800/50 transition">Startseite</button>
+                <button onclick="document.getElementById('fileInput').click()" class="px-3 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800/50 transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-cloud-arrow-up text-xs text-blue-400"></i>
+                    <span>Fotos importieren</span>
+                </button>
+                <button onclick="document.getElementById('ai-gallery').scrollIntoView({behavior: 'smooth'})" class="px-3 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800/50 transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-play text-xs text-indigo-400"></i>
+                    <span>DEMONSTRATION</span>
+                </button>
+            </nav>
+
+            <!-- Botón del Menú Móvil (Hamburguesa) -->
+            <div class="flex md:hidden items-center">
+                <button onclick="toggleMobileMenu()" class="text-gray-300 hover:text-white p-2 rounded-lg focus:outline-none hover:bg-gray-800/50 transition">
+                    <i id="menuIcon" class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menú desplegable para dispositivos móviles profesional con animación de deslizamiento -->
+        <div id="mobileMenu" class="md:hidden border-gray-800 bg-[#0b0f19]/95 px-4 space-y-1.5 shadow-2xl">
+            <button onclick="window.scrollTo({top: 0, behavior: 'smooth'}); toggleMobileMenu();" class="w-full text-left text-gray-300 hover:text-white hover:bg-gray-800/60 text-sm py-2.5 px-3 rounded-xl transition flex items-center space-x-2.5">
+                <i class="fa-solid fa-house text-xs text-blue-400 w-4"></i>
+                <span>Startseite</span>
+            </button>
+            <button onclick="document.getElementById('fileInput').click(); toggleMobileMenu();" class="w-full text-left text-gray-300 hover:text-white hover:bg-gray-800/60 text-sm py-2.5 px-3 rounded-xl transition flex items-center space-x-2.5">
+                <i class="fa-solid fa-cloud-arrow-up text-xs text-blue-400 w-4"></i>
+                <span>Fotos importieren</span>
+            </button>
+            <button onclick="document.getElementById('ai-gallery').scrollIntoView({behavior: 'smooth'}); toggleMobileMenu();" class="w-full text-left text-gray-300 hover:text-white hover:bg-gray-800/60 text-sm py-2.5 px-3 rounded-xl transition flex items-center space-x-2.5">
+                <i class="fa-solid fa-play text-xs text-indigo-400 w-4"></i>
+                <span>DEMONSTRATION</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 w-full flex-grow">
+        
+        <!-- Hero Section -->
+        <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3 bg-gradient-to-r from-blue-400 via-indigo-300 to-cyan-400 bg-clip-text text-transparent">
+                Sofortige Nacktfotos dank unserer künstlichen Intelligenz!
+            </h1>
+            <p class="text-gray-400 text-xs sm:text-sm leading-relaxed">
+                Lade ein Foto einer beliebigen Person hoch und unsere Seite erstellt kostenlos Nacktfotos für dich.
+            </p>
+        </div>
+
+        <!-- Tool Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch mb-12">
+            
+            <!-- Columna 1: Subida -->
+            <div class="bg-[#131826] border border-gray-800 rounded-2xl p-4 sm:p-6 flex flex-col justify-between shadow-xl">
+                <div>
+                    <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3 flex items-center justify-between">
+                        <span>Upload-Bereich</span>
+                        <span class="text-blue-400 font-normal">Schritt 1</span>
+                    </div>
+                    
+                    <div class="border-2 border-dashed border-gray-700 hover:border-blue-500 transition rounded-xl p-5 sm:p-6 text-center cursor-pointer bg-[#171d2e]/50 group" onclick="document.getElementById('fileInput').click()">
+                        <div class="text-blue-500 text-3xl mb-2 group-hover:scale-110 transition transform">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                        </div>
+                        <p class="text-xs sm:text-sm font-medium text-gray-200 mb-1">Bild hierher ziehen oder zum Hochladen klicken</p>
+                        <p class="text-[10px] text-gray-400">Unterstützt JPG, PNG</p>
+                        <input type="file" id="fileInput" class="hidden" accept="image/*" onchange="handleImageUpload(event)">
+                    </div>
+                    
+                    <div id="imagePreviewBox" class="mt-3 hidden text-center">
+                        <div class="text-[11px] text-emerald-400 font-medium mb-1"><i class="fa-solid fa-check-circle mr-1"></i> Bild geladen</div>
+                        <div class="rounded-lg overflow-hidden border border-gray-700 h-40 bg-black">
+                            <img id="previewImgElement" src="" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="previewProcess()" class="w-full mt-5 py-3 px-4 bg-blue-600 hover:bg-blue-500 transition rounded-xl font-bold text-xs sm:text-sm shadow-lg text-white flex items-center justify-center space-x-2">
+                    <span>ERGEBNIS VORSCHAUEN</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+            </div>
+
+            <!-- Columna 2: Edited Image Results -->
+            <div class="bg-[#131826] border border-gray-800 rounded-2xl p-4 sm:p-6 flex flex-col justify-between shadow-xl">
+                <div>
+                    <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3 flex items-center justify-between">
+                        <span>Bearbeitete Bildergebnisse</span>
+                        <span class="text-indigo-400 font-normal">Schritt 2</span>
+                    </div>
+                    
+                    <div class="relative rounded-xl overflow-hidden border border-gray-800 w-full aspect-[4/3] flex items-center justify-center bg-black">
+                        <!-- Imagen de resultado -->
+                        <img id="resultImage" src="https://i.imgur.com/JSrF4xQ.jpeg?auto=format&fit=crop&w=600&q=80" class="absolute inset-0 w-full h-full object-cover transition-all duration-500 opacity-90 blur-[2px]">
+                        
+                        <!-- Capa de Bloqueo / Paywall -->
+                        <div id="paywall" class="absolute inset-0 z-10 flex flex-col items-center justify-center p-4 text-center bg-black/50 backdrop-blur-[2px]">
+                            <div class="w-8 h-8 bg-blue-600/30 border border-blue-500/40 rounded-full flex items-center justify-center text-blue-400 mb-1.5 text-xs shadow-md">
+                                <i class="fa-solid fa-lock"></i>
+                            </div>
+                            <h2 class="text-xs sm:text-sm font-bold mb-1 tracking-tight text-white drop-shadow-md">
+                                Registrieren Sie sich, um das Ergebnis zu sehen!
+                            </h2>
+                            <p class="text-[10px] sm:text-[11px] text-gray-200 leading-snug mb-3 max-w-[220px] drop-shadow">
+                                Um unsere künstliche Intelligenz zu nutzen und jede von Ihnen gewählte Frau zu entkleiden, registrieren Sie sich einfach kostenlos auf unserer Website.
+                            </p>
+                            <button onclick="openModal()" class="w-full max-w-[180px] bg-white hover:bg-gray-100 text-gray-900 font-bold py-2 px-3 rounded-lg transition shadow-lg text-[11px]">
+                                KOSTENLOSES KONTO ERSTELLEN
+                            </button>
+                        </div>
+
+                        <!-- Capa de Animación de Carga -->
+                        <div id="loadingOverlay" class="absolute inset-0 z-20 hidden flex-col items-center justify-center p-4 text-center bg-black/80 backdrop-blur-md transition-all">
+                            <div class="relative w-12 h-12 mb-3 flex items-center justify-center">
+                                <div class="absolute inset-0 border-4 border-blue-500/20 rounded-full"></div>
+                                <div class="absolute inset-0 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                                <i class="fa-solid fa-wand-magic-sparkles text-blue-400 text-sm animate-pulse"></i>
+                            </div>
+                            <h3 class="text-xs sm:text-sm font-bold text-white tracking-wide mb-1">
+                                Wird mit künstlicher Intelligenz verarbeitet...
+                            </h3>
+                            <p class="text-[10px] text-gray-400 max-w-[200px]">
+                                Ihr individueller Stil wird generiert. Bitte registrieren Sie sich, um das Endergebnis anzuzeigen.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Sección: Demostración -->
+        <section id="ai-gallery" class="bg-[#131826] border border-gray-800 rounded-2xl p-6 sm:p-8 shadow-xl max-w-xl mx-auto">
+            <div class="text-center mb-6">
+                <span class="text-xs font-semibold text-blue-400 uppercase tracking-wider mb-1 block">Live-Demonstration</span>
+                <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">DEMONSTRATION</h2>
+                <p class="text-xs sm:text-sm text-gray-400 mt-1">Das Bild wechselt automatisch von Vorher zu Nachher.</p>
+            </div>
+
+            <div class="relative rounded-xl overflow-hidden border border-blue-500/40 aspect-[4/3] bg-black shadow-xl">
+                <!-- Foto Después (Fondo) -->
+                <img src="https://i.imgur.com/xUGyQBE.jpeg" alt="Nachher" class="absolute inset-0 w-full h-full object-cover">
+                
+                <!-- Foto Antes (Encima, con animación de fundido para revelar el Después) -->
+                <img src="https://i.imgur.com/JSrF4xQ.jpeg" alt="Vorher" class="absolute inset-0 w-full h-full object-cover img-before">
+
+                <!-- Etiqueta dinámica informativa más pequeña -->
+                <div class="absolute top-2.5 left-2.5 bg-black/70 backdrop-blur-md px-2 py-0.5 rounded-md text-[10px] font-bold text-white border border-gray-600/60 shadow-md z-10 tracking-wide">
+                    KI-TRANSFORMATION
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800 py-4 text-center text-[11px] text-gray-500 bg-[#090c14]">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div>&copy; 2026 AI Style Editor. Alle Rechte vorbehalten.</div>
+            <div class="flex space-x-4">
+                <a href="#" class="hover:text-gray-300 transition">Bedingungen</a>
+                <a href="#" class="hover:text-gray-300 transition">Datenschutz</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal Registro -->
+    <div id="modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-[#131826] border border-gray-700 p-6 rounded-2xl w-full max-w-sm text-center shadow-2xl relative">
+            <button onclick="closeModal()" class="absolute top-3 right-3 text-gray-400 hover:text-white transition">
+                <i class="fa-solid fa-xmark text-base"></i>
+            </button>
+            <div class="w-10 h-10 bg-blue-600/20 border border-blue-500/30 rounded-xl flex items-center justify-center text-blue-400 mx-auto mb-3 text-lg">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <p class="text-xs text-gray-300 mb-6 leading-relaxed">
+                Um unsere künstliche Intelligenz zu nutzen und jede von Ihnen gewählte Frau zu entkleiden, registrieren Sie sich einfach kostenlos auf unserer Website.
+            </p>
+            
+            <div class="space-y-3">
+                <a href="https://le2pmr8.lightheartedtrust.org/mpr2g3v" class="block w-full bg-blue-600 hover:bg-blue-500 transition py-3 rounded-xl font-bold text-xs sm:text-sm shadow-lg text-white text-center">
+                    REGISTRIEREN UND FREISCHALTEN
+                </a>
+            </div>
+            <button onclick="closeModal()" class="mt-4 text-gray-400 text-[11px] hover:text-white transition">
+                Abbrechen
+            </button>
+        </div>
+    </div>
+
+    <!-- Script de Interactividad -->
+    <script>
+        const modal = document.getElementById('modal');
+        const resultImage = document.getElementById('resultImage');
+        const paywall = document.getElementById('paywall');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const imagePreviewBox = document.getElementById('imagePreviewBox');
+        const previewImgElement = document.getElementById('previewImgElement');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const menuIcon = document.getElementById('menuIcon');
+
+        function openModal() { 
+            modal.classList.remove('hidden'); 
+        }
+        
+        function closeModal() { 
+            modal.classList.add('hidden'); 
+        }
+
+        function toggleMobileMenu() {
+            mobileMenu.classList.toggle('open');
+            if (!mobileMenu.classList.contains('open')) {
+                menuIcon.classList.remove('fa-xmark');
+                menuIcon.classList.add('fa-bars');
+            } else {
+                menuIcon.classList.remove('fa-bars');
+                menuIcon.classList.add('fa-xmark');
+            }
+        }
+        
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imageUrl = e.target.result;
+                    previewImgElement.src = imageUrl;
+                    imagePreviewBox.classList.remove('hidden');
+                    resultImage.src = imageUrl;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function previewProcess() {
+            if(previewImgElement.src === "" || previewImgElement.src === window.location.href) {
+                alert("Bitte wählen Sie zuerst ein Bild aus.");
+                return;
+            }
+
+            paywall.classList.add('hidden-element');
+            loadingOverlay.classList.remove('hidden');
+            loadingOverlay.classList.add('flex');
+
+            setTimeout(() => {
+                loadingOverlay.classList.remove('flex');
+                loadingOverlay.classList.add('hidden');
+                paywall.classList.remove('hidden-element');
+                openModal();
+            }, 2500);
+        }
+
+        function unlockContent() {
+            window.location.href = "https://le2pmr8.lightheartedtrust.org/mpr2g3v";
+        }
+    </script>
+</body>
+<style>html{
+ color:darkviolet;
+ font-size:25px;
+ font-weight:600;
+}
+</style><script>/*Here write your javascript code*/</script></html>
